@@ -1,0 +1,999 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>MaintAI — Industrial Predictive Maintenance</title>
+  <meta name="description" content="Explainable AI-based predictive maintenance dashboard for industrial machine failure risk analysis and early warning detection.">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" defer></script>
+</head>
+<body>
+<div class="layout">
+  <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+  <aside id="sidebar" class="sidebar" aria-label="Primary navigation">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+        </svg>
+      </span>
+      <div class="brand-text">
+        <b>MaintAI</b>
+        <small>Predictive intelligence</small>
+      </div>
+    </div>
+
+    <div class="nav-label">WORKSPACE</div>
+    <nav class="nav-list">
+      <button type="button" class="nav active" data-page="dashboard">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+          <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+          <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+          <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+        </svg>
+        <span class="nav-text">Dashboard</span>
+      </button>
+
+      <button type="button" class="nav" data-page="machines">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"></path>
+        </svg>
+        <span class="nav-text">Machines</span>
+        <span id="nav-machines-count" class="nav-badge muted hidden">0</span>
+      </button>
+
+      <button type="button" class="nav" data-page="prediction">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+          <path d="M2 17l10 5 10-5"></path>
+          <path d="M2 12l10 5 10-5"></path>
+        </svg>
+        <span class="nav-text">Failure prediction</span>
+      </button>
+
+      <button type="button" class="nav" data-page="alerts">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+          <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+        </svg>
+        <span class="nav-text">Alerts</span>
+        <span id="nav-alerts-badge" class="nav-badge danger hidden">0</span>
+      </button>
+
+      <button type="button" class="nav" data-page="damage-map">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"></circle>
+          <circle cx="12" cy="12" r="4"></circle>
+          <line x1="12" y1="3" x2="12" y2="5"></line>
+          <line x1="12" y1="19" x2="12" y2="21"></line>
+          <line x1="3" y1="12" x2="5" y2="12"></line>
+          <line x1="19" y1="12" x2="21" y2="12"></line>
+        </svg>
+        <span class="nav-text">Damage map</span>
+      </button>
+
+      <button type="button" class="nav" data-page="maintenance">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path>
+        </svg>
+        <span class="nav-text">Maintenance logs</span>
+      </button>
+
+      <button type="button" class="nav" data-page="model-info">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="20" x2="18" y2="10"></line>
+          <line x1="12" y1="20" x2="12" y2="4"></line>
+          <line x1="6" y1="20" x2="6" y2="14"></line>
+        </svg>
+        <span class="nav-text">Model insights</span>
+      </button>
+    </nav>
+
+    <div class="side-note" id="connection-status">
+      <div class="side-status-row">
+        <span class="dot" id="status-dot"></span>
+        <span id="status-label">Demo environment</span>
+      </div>
+      <small id="status-detail">Local database connected</small>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button type="button" id="menu-toggle" class="icon-btn mobile-only" aria-label="Toggle navigation menu" aria-expanded="false">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+        <div>
+          <div class="eyebrow" id="page-eyebrow">INDUSTRIAL OPERATIONS / OVERVIEW</div>
+          <h1 id="page-title">Dashboard</h1>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <span id="last-updated" class="last-updated" title="Last data sync">Syncing…</span>
+        <button type="button" id="live-toggle-btn" class="ghost-btn live-btn" title="Toggle auto-refresh every 30 seconds" aria-pressed="false">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span id="live-toggle-label">Live: Off</span>
+        </button>
+        <button type="button" id="theme-toggle-btn" class="icon-btn" title="Switch Light / Dark theme" aria-label="Switch Light or Dark theme">
+          <svg id="theme-icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <svg id="theme-icon-sun" class="hidden" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+        </button>
+        <button type="button" id="print-report-btn" class="ghost-btn no-print" title="Print or save PDF health report">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect>
+          </svg>
+          <span>Report</span>
+        </button>
+        <button type="button" id="refresh-btn" class="ghost-btn no-print" title="Refresh all data" aria-label="Refresh all data">
+          <svg class="refresh-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <polyline points="1 20 1 14 7 14"></polyline>
+            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+          </svg>
+          <span>Refresh</span>
+        </button>
+        <div class="user">
+          <span class="avatar" id="user-avatar" aria-hidden="true">{{ (user.full_name[:2] if user and user.full_name else 'AM')|upper }}</span>
+          <div>
+            <b id="user-full-name">{{ user.full_name if user else 'Maintenance Admin' }}</b>
+            <small id="user-role">{{ user.role if user else 'Administrator' }}</small>
+          </div>
+          <button type="button" id="logout-btn" class="ghost-btn logout-btn no-print" title="Sign out">Sign out</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ======================== DASHBOARD ======================== -->
+    <section id="dashboard" class="page show" aria-label="Dashboard">
+      <div class="welcome">
+        <div class="welcome-content">
+          <div class="eyebrow light">PREDICT BEFORE IT FAILS</div>
+          <h2>Machine health at a glance</h2>
+          <p>Monitor operating conditions, track failure probabilities, and resolve equipment warnings before unplanned downtime occurs.</p>
+          <div class="welcome-actions">
+            <button type="button" class="btn-white" data-goto="prediction">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+              Run prediction
+            </button>
+            <button type="button" class="btn-glass" data-goto="machines">Register machine</button>
+          </div>
+        </div>
+        <div class="welcome-graphic" aria-hidden="true">
+          <svg viewBox="0 0 120 72" width="128" height="76" fill="none">
+            <path d="M4 44h22l10-26 14 44 13-30 9 12h44" stroke="rgba(255,255,255,0.85)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="50" cy="62" r="4" fill="#42d39a"/>
+            <circle cx="63" cy="32" r="4" fill="#ffd166"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="stats stats-5">
+        <article class="stat" data-goto="machines" role="button" tabindex="0">
+          <div class="stat-top">
+            <span>Total machines</span>
+            <span class="stat-icon blue" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M12 1v6m0 6v6m11-7h-6m-6 0H1"></path></svg>
+            </span>
+          </div>
+          <b id="total-machines">—</b>
+          <small id="total-machines-sub">Registered assets</small>
+        </article>
+
+        <article class="stat" data-goto="damage-map" role="button" tabindex="0">
+          <div class="stat-top">
+            <span>High-risk machines</span>
+            <span class="stat-icon red" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+            </span>
+          </div>
+          <b id="high-risk">—</b>
+          <small id="high-risk-sub">Latest predictions ≥ 70%</small>
+        </article>
+
+        <article class="stat" data-goto="alerts" role="button" tabindex="0">
+          <div class="stat-top">
+            <span>Open alerts</span>
+            <span class="stat-icon amber" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+            </span>
+          </div>
+          <b id="open-alerts">—</b>
+          <small id="open-alerts-sub">Require attention</small>
+        </article>
+
+        <article class="stat" data-goto="model-info" role="button" tabindex="0">
+          <div class="stat-top">
+            <span>Fleet avg risk</span>
+            <span class="stat-icon green" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+            </span>
+          </div>
+          <b id="avg-risk">—</b>
+          <small id="avg-risk-sub">Across assessed units</small>
+        </article>
+
+        <article class="stat" data-goto="maintenance" role="button" tabindex="0">
+          <div class="stat-top">
+            <span>Maintenance spend</span>
+            <span class="stat-icon purple" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+            </span>
+          </div>
+          <b id="dash-total-cost" class="stat-currency">—</b>
+          <small>Cumulative service cost</small>
+        </article>
+      </div>
+
+      <div class="grid-charts">
+        <div class="card chart-card">
+          <div class="card-head">
+            <div>
+              <h3>Failure risk by machine</h3>
+              <p>Latest predicted probability (%) compared with risk thresholds</p>
+            </div>
+            <span class="legend-inline">
+              <i class="swatch low"></i>Low
+              <i class="swatch medium"></i>Med
+              <i class="swatch high"></i>High
+            </span>
+          </div>
+          <div class="chart-box" id="risk-bar-wrap">
+            <canvas id="riskBarChart" aria-label="Bar chart of latest machine failure risk scores"></canvas>
+            <div id="risk-bar-fallback" class="chart-fallback hidden"></div>
+          </div>
+        </div>
+
+        <div class="card chart-card">
+          <div class="card-head">
+            <div>
+              <h3>Risk distribution</h3>
+              <p>Breakdown of latest machine health levels</p>
+            </div>
+          </div>
+          <div class="chart-box doughnut-box" id="risk-doughnut-wrap">
+            <canvas id="riskDoughnutChart" aria-label="Doughnut chart of risk distribution"></canvas>
+            <div id="doughnut-center" class="doughnut-center">
+              <b id="doughnut-total">0</b>
+              <small>Assets</small>
+            </div>
+            <div id="risk-doughnut-fallback" class="chart-fallback hidden"></div>
+          </div>
+          <div id="risk-dist-legend" class="dist-legend"></div>
+        </div>
+      </div>
+
+      <div class="card table-card telemetry-card">
+        <div class="card-toolbar">
+          <div>
+            <h3>Live fleet sensor telemetry</h3>
+            <p>Latest recorded temperature, vibration, pressure, RPM, and operating hours for every machine</p>
+          </div>
+          <div class="toolbar-controls">
+            <button type="button" class="primary-outline" data-goto="damage-map">Open damage map</button>
+            <button type="button" class="ghost-btn" data-goto="model-info">Model insights</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Machine</th>
+                <th>Status</th>
+                <th>Temp (°C)</th>
+                <th>Vibration (mm/s)</th>
+                <th>Pressure (bar)</th>
+                <th>RPM</th>
+                <th>Operating hrs</th>
+                <th>Risk</th>
+                <th class="col-actions">Inspect</th>
+              </tr>
+            </thead>
+            <tbody id="fleet-telemetry-table"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="dashboard-lower">
+        <div class="card table-card">
+          <div class="card-toolbar">
+            <div>
+              <h3>Latest machine assessments</h3>
+              <p>Most recent prediction for each monitored machine</p>
+            </div>
+            <div class="toolbar-controls">
+              <input id="dash-search" type="search" class="toolbar-input" placeholder="Search machine…">
+              <div class="pill-tabs" id="dash-risk-filter" role="group" aria-label="Filter assessments by risk level">
+                <button type="button" class="pill-tab active" data-level="All">All</button>
+                <button type="button" class="pill-tab" data-level="High">High</button>
+                <button type="button" class="pill-tab" data-level="Medium">Medium</button>
+                <button type="button" class="pill-tab" data-level="Low">Low</button>
+              </div>
+              <button type="button" class="ghost-btn" id="export-latest-btn">Export CSV</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Machine</th>
+                  <th>Risk score</th>
+                  <th>Risk level</th>
+                  <th>Key contributing factors</th>
+                  <th>Predicted</th>
+                  <th class="col-actions">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="latest-table"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card snapshot-card">
+          <div class="card-head">
+            <div>
+              <h3>Active alerts</h3>
+              <p>Most recent unresolved warnings</p>
+            </div>
+            <button type="button" class="link-btn" data-goto="alerts">View all</button>
+          </div>
+          <div id="dashboard-alerts-list" class="snapshot-list"></div>
+        </div>
+      </div>
+
+      <div class="info-strip">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+        <div><b>Research note:</b> This prototype uses a Random Forest model trained on synthetic demonstration data. Validate it with a real industrial dataset before making operational maintenance decisions.</div>
+      </div>
+    </section>
+
+    <!-- ======================== MACHINES ======================== -->
+    <section id="machines" class="page" aria-label="Machines">
+      <div class="stats stats-3">
+        <article class="stat">
+          <div class="stat-top"><span>Total registered</span></div>
+          <b id="m-stat-total">—</b>
+          <small>Industrial assets</small>
+        </article>
+        <article class="stat">
+          <div class="stat-top"><span>Running</span></div>
+          <b id="m-stat-running" class="text-green">—</b>
+          <small>Active operation</small>
+        </article>
+        <article class="stat">
+          <div class="stat-top"><span>In maintenance</span></div>
+          <b id="m-stat-maint" class="text-amber">—</b>
+          <small>Scheduled or offline</small>
+        </article>
+      </div>
+
+      <form id="machine-form" class="card form-card" novalidate>
+        <div class="form-card-head">
+          <div>
+            <h3>Register new machine</h3>
+            <p>Add an industrial asset to start tracking predictions, alerts, and maintenance logs.</p>
+          </div>
+        </div>
+        <div class="inline-form">
+          <label>
+            Machine name
+            <input name="name" placeholder="e.g. Compressor E-05" required maxlength="80">
+          </label>
+          <label>
+            Machine type
+            <input name="machine_type" list="machine-type-suggestions" placeholder="e.g. Air Compressor" required maxlength="80">
+            <datalist id="machine-type-suggestions">
+              <option value="Air Compressor"></option>
+              <option value="Centrifugal Pump"></option>
+              <option value="Electric Motor"></option>
+              <option value="Conveyor System"></option>
+              <option value="Hydraulic Press"></option>
+              <option value="CNC Milling Machine"></option>
+              <option value="Industrial Turbine"></option>
+              <option value="Cooling Chiller"></option>
+            </datalist>
+          </label>
+          <label>
+            Location
+            <input name="location" placeholder="e.g. Production Hall C" required maxlength="80">
+          </label>
+          <div class="inline-form-action">
+            <button type="submit" class="primary" id="add-machine-btn">+ Add machine</button>
+          </div>
+        </div>
+      </form>
+
+      <div class="card table-card">
+        <div class="card-toolbar">
+          <div>
+            <h3>Registered machines</h3>
+            <p id="machines-count-label">Manage the industrial assets monitored by the system.</p>
+          </div>
+          <div class="toolbar-controls">
+            <input id="machines-search" type="search" class="toolbar-input" placeholder="Search name, type, location…">
+            <select id="machines-status-filter" class="toolbar-select" aria-label="Filter by status">
+              <option value="All">All statuses</option>
+              <option value="Running">Running</option>
+              <option value="Maintenance">Maintenance</option>
+            </select>
+            <button type="button" class="ghost-btn" id="export-machines-btn">Export CSV</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Machine</th>
+                <th>Type</th>
+                <th>Location</th>
+                <th>Status</th>
+                <th>Latest risk</th>
+                <th class="col-actions">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="machines-table"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================== FAILURE PREDICTION ======================== -->
+    <section id="prediction" class="page" aria-label="Failure prediction">
+      <div class="prediction-grid">
+        <form id="prediction-form" class="card form-card" novalidate>
+          <div class="form-card-head">
+            <div>
+              <h3>AI failure risk assessment</h3>
+              <p>Adjust current sensor readings to estimate machine failure probability.</p>
+            </div>
+          </div>
+
+          <label class="field-block">
+            Target machine
+            <select id="prediction-machine" name="machine_id" required></select>
+          </label>
+
+          <div class="preset-bar">
+            <span class="preset-label">Quick presets:</span>
+            <button type="button" class="chip-btn preset-normal" data-preset="normal">Normal</button>
+            <button type="button" class="chip-btn preset-warning" data-preset="warning">Warning signs</button>
+            <button type="button" class="chip-btn preset-critical" data-preset="critical">Critical fault</button>
+          </div>
+
+          <div class="sensor-list">
+            <div class="sensor-field">
+              <div class="sensor-label-row">
+                <label for="in-temp">Temperature (°C)</label>
+                <span class="sensor-hint">Typical range: 25–140 °C</span>
+              </div>
+              <div class="sensor-input-row">
+                <input id="sl-temp" type="range" min="20" max="140" step="0.5" value="75" data-sync="in-temp" aria-label="Temperature slider">
+                <input id="in-temp" name="temperature" type="number" min="0" max="300" step="0.1" value="75" data-sync="sl-temp" required>
+              </div>
+            </div>
+
+            <div class="sensor-field">
+              <div class="sensor-label-row">
+                <label for="in-vib">Vibration (mm/s)</label>
+                <span class="sensor-hint">Typical range: 0.1–15 mm/s</span>
+              </div>
+              <div class="sensor-input-row">
+                <input id="sl-vib" type="range" min="0.1" max="15" step="0.1" value="4.5" data-sync="in-vib" aria-label="Vibration slider">
+                <input id="in-vib" name="vibration" type="number" min="0" max="100" step="0.1" value="4.5" data-sync="sl-vib" required>
+              </div>
+            </div>
+
+            <div class="sensor-field">
+              <div class="sensor-label-row">
+                <label for="in-pres">Pressure (bar)</label>
+                <span class="sensor-hint">Typical range: 1–10 bar</span>
+              </div>
+              <div class="sensor-input-row">
+                <input id="sl-pres" type="range" min="1" max="10" step="0.1" value="5" data-sync="in-pres" aria-label="Pressure slider">
+                <input id="in-pres" name="pressure" type="number" min="0" max="50" step="0.1" value="5" data-sync="sl-pres" required>
+              </div>
+            </div>
+
+            <div class="sensor-field">
+              <div class="sensor-label-row">
+                <label for="in-rpm">Rotational speed (RPM)</label>
+                <span class="sensor-hint">Typical range: 500–2600 RPM</span>
+              </div>
+              <div class="sensor-input-row">
+                <input id="sl-rpm" type="range" min="500" max="2600" step="10" value="1500" data-sync="in-rpm" aria-label="RPM slider">
+                <input id="in-rpm" name="rpm" type="number" min="0" max="10000" step="1" value="1500" data-sync="sl-rpm" required>
+              </div>
+            </div>
+
+            <div class="sensor-field">
+              <div class="sensor-label-row">
+                <label for="in-hours">Operating hours</label>
+                <span class="sensor-hint">Typical range: 50–12000 hrs</span>
+              </div>
+              <div class="sensor-input-row">
+                <input id="sl-hours" type="range" min="50" max="12000" step="50" value="5000" data-sync="in-hours" aria-label="Operating hours slider">
+                <input id="in-hours" name="operating_hours" type="number" min="0" max="100000" step="1" value="5000" data-sync="sl-hours" required>
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="primary btn-block" id="predict-submit-btn">
+            Analyse machine condition
+          </button>
+        </form>
+
+        <div id="prediction-result" class="card result-card">
+          <div class="empty-state">
+            <div class="empty-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"></path><path d="M2 17l10 5 10-5"></path><path d="M2 12l10 5 10-5"></path></svg>
+            </div>
+            <h3>Ready to analyse</h3>
+            <p>Select a machine and adjust sensor readings on the left, then click <b>Analyse machine condition</b> to view the failure probability gauge and contributing factor breakdown.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card chart-card pred-history-card">
+        <div class="card-head">
+          <div>
+            <h3>Selected machine risk trend</h3>
+            <p id="pred-history-subtitle">Historical predictions loaded from machine history</p>
+          </div>
+          <button type="button" class="link-btn" id="open-selected-history-btn">Full history</button>
+        </div>
+        <div class="chart-box" id="pred-trend-wrap">
+          <canvas id="predTrendChart" aria-label="Line chart of selected machine risk history"></canvas>
+          <div id="pred-trend-fallback" class="chart-fallback hidden"></div>
+        </div>
+      </div>
+
+      <div class="info-strip">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+        <div><b>Model transparency:</b> Contributing factor shares are approximate indicators derived from Random Forest feature importances and normalized deviation from training averages — not SHAP values or causal diagnoses.</div>
+      </div>
+    </section>
+
+    <!-- ======================== ALERTS ======================== -->
+    <section id="alerts" class="page" aria-label="Alerts">
+      <div class="stats stats-4">
+        <article class="stat">
+          <div class="stat-top"><span>Total alerts</span></div>
+          <b id="a-stat-total">—</b>
+          <small>All recorded warnings</small>
+        </article>
+        <article class="stat">
+          <div class="stat-top"><span>Open alerts</span></div>
+          <b id="a-stat-open" class="text-amber">—</b>
+          <small>Pending review</small>
+        </article>
+        <article class="stat">
+          <div class="stat-top"><span>Resolved</span></div>
+          <b id="a-stat-resolved" class="text-green">—</b>
+          <small>Cleared warnings</small>
+        </article>
+        <article class="stat">
+          <div class="stat-top"><span>High-severity open</span></div>
+          <b id="a-stat-high" class="text-red">—</b>
+          <small>Immediate priority</small>
+        </article>
+      </div>
+
+      <div class="card table-card">
+        <div class="card-toolbar">
+          <div>
+            <h3>Alert centre</h3>
+            <p>Review, filter, and resolve generated equipment risk warnings.</p>
+          </div>
+          <div class="toolbar-controls">
+            <div class="pill-tabs" id="alerts-status-tabs" role="group" aria-label="Filter alerts by status">
+              <button type="button" class="pill-tab active" data-status="All">All</button>
+              <button type="button" class="pill-tab" data-status="Open">Open</button>
+              <button type="button" class="pill-tab" data-status="Resolved">Resolved</button>
+            </div>
+            <select id="alerts-risk-filter" class="toolbar-select" aria-label="Filter alerts by risk level">
+              <option value="All">All severities</option>
+              <option value="High">High risk</option>
+              <option value="Medium">Medium risk</option>
+              <option value="Low">Low risk</option>
+            </select>
+            <input id="alerts-search" type="search" class="toolbar-input" placeholder="Search alerts…">
+            <button type="button" class="ghost-btn" id="export-alerts-btn">Export CSV</button>
+            <button type="button" class="primary-outline hidden" id="resolve-all-btn">Resolve all open</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Machine</th>
+                <th>Severity</th>
+                <th>Message</th>
+                <th>Created</th>
+                <th>Status</th>
+                <th class="col-actions">Action</th>
+              </tr>
+            </thead>
+            <tbody id="alerts-table"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================== MAINTENANCE ======================== -->
+    <section id="maintenance" class="page" aria-label="Maintenance logs">
+      <div class="stats stats-4">
+        <article class="stat">
+          <div class="stat-top"><span>Total records</span></div>
+          <b id="mt-stat-total">—</b>
+          <small>Logged interventions</small>
+        </article>
+        <article class="stat">
+          <div class="stat-top"><span>Total spend</span></div>
+          <b id="mt-stat-cost">—</b>
+          <small>Cumulative service cost</small>
+        </article>
+        <article class="stat">
+          <div class="stat-top"><span>Machines serviced</span></div>
+          <b id="mt-stat-machines">—</b>
+          <small>Unique assets</small>
+        </article>
+        <article class="stat">
+          <div class="stat-top"><span>Latest service</span></div>
+          <b id="mt-stat-latest" class="stat-date">—</b>
+          <small>Most recent date</small>
+        </article>
+      </div>
+
+      <form id="maintenance-form" class="card form-card" novalidate>
+        <div class="form-card-head">
+          <div>
+            <h3>Log maintenance record</h3>
+            <p>Document inspections, repairs, part replacements, and preventive service.</p>
+          </div>
+        </div>
+        <div class="field-grid field-grid-4">
+          <label>
+            Machine
+            <select id="maintenance-machine" name="machine_id" required></select>
+          </label>
+          <label>
+            Service date
+            <input id="maintenance-date" type="date" name="service_date" required>
+          </label>
+          <label>
+            Technician
+            <input name="technician" placeholder="Technician name" required maxlength="80">
+          </label>
+          <label>
+            Cost (₹)
+            <input name="cost" type="number" min="0" step="0.01" value="0">
+          </label>
+        </div>
+        <label class="field-block">
+          Work description
+          <textarea name="description" rows="2" placeholder="Describe inspection findings, repairs performed, or replaced parts…" required maxlength="500"></textarea>
+        </label>
+        <button type="submit" class="primary" id="save-maintenance-btn">Save maintenance record</button>
+      </form>
+
+      <div class="card chart-card" id="maint-cost-card">
+        <div class="card-head">
+          <div>
+            <h3>Maintenance cost by machine</h3>
+            <p>Total recorded service expenditure (₹) per machine</p>
+          </div>
+        </div>
+        <div class="chart-box" id="maint-chart-wrap">
+          <canvas id="maintCostChart" aria-label="Bar chart of maintenance cost by machine"></canvas>
+          <div id="maint-chart-fallback" class="chart-fallback hidden"></div>
+        </div>
+      </div>
+
+      <div class="card table-card">
+        <div class="card-toolbar">
+          <div>
+            <h3>Maintenance records</h3>
+            <p id="maintenance-count-label">Complete service history across all registered assets.</p>
+          </div>
+          <div class="toolbar-controls">
+            <select id="maint-machine-filter" class="toolbar-select" aria-label="Filter logs by machine">
+              <option value="All">All machines</option>
+            </select>
+            <input id="maint-search" type="search" class="toolbar-input" placeholder="Search description or technician…">
+            <button type="button" class="ghost-btn" id="export-maint-btn">Export CSV</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Machine</th>
+                <th>Service date</th>
+                <th>Description</th>
+                <th>Technician</th>
+                <th class="col-num">Cost</th>
+                <th class="col-actions">Action</th>
+              </tr>
+            </thead>
+            <tbody id="maintenance-table"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================== DAMAGE MAP ======================== -->
+    <section id="damage-map" class="page" aria-label="Machine damage map">
+      <div class="card dm-toolbar-card">
+        <div class="dm-toolbar">
+          <div>
+            <h3>Interactive fault &amp; damage localization</h3>
+            <p>Select a machine to visualize which physical components are under thermal, vibration, pressure, speed, or wear stress.</p>
+          </div>
+          <div class="toolbar-controls">
+            <select id="damage-machine-select" class="toolbar-select dm-select" aria-label="Select machine for damage map"></select>
+            <button type="button" class="ghost-btn" id="damage-assess-btn">Run new assessment</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="damage-grid">
+        <div class="card dm-canvas-card">
+          <div class="card-head">
+            <div>
+              <h3 id="dm-machine-title">Machine cutaway view</h3>
+              <p id="dm-machine-meta">Click any glowing hotspot to inspect that component</p>
+            </div>
+            <div class="dm-overall-pill" id="dm-overall-badge"></div>
+          </div>
+
+          <div id="damage-svg-stage" class="damage-stage" aria-live="polite"></div>
+
+          <div class="dm-legend">
+            <span><i class="swatch low"></i>Healthy (0–39% risk)</span>
+            <span><i class="swatch medium"></i>Warning (40–69% risk)</span>
+            <span><i class="swatch high"></i>Critical (70–100% risk)</span>
+            <span class="dm-legend-tip">Click a pulsing marker or zone row to inspect</span>
+          </div>
+        </div>
+
+        <div class="card dm-detail-card" id="damage-zone-detail">
+          <div class="empty-state compact">
+            <h3>Select a zone</h3>
+            <p>Choose a machine above and click a hotspot on the schematic to view component diagnostics and repair guidance.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card table-card">
+        <div class="card-toolbar">
+          <div>
+            <h3>Component health breakdown</h3>
+            <p id="dm-reading-time">All monitored fault zones ranked from highest to lowest estimated stress</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Component zone</th>
+                <th>Linked sensor</th>
+                <th>Current reading</th>
+                <th>Normal range</th>
+                <th>Zone risk</th>
+                <th>Status</th>
+                <th class="col-actions">Action</th>
+              </tr>
+            </thead>
+            <tbody id="damage-zones-table"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="info-strip">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+        <div><b>Visualization note:</b> Fault-zone hotspots are mapped transparently from the latest sensor readings using rule-based thresholds for visual inspection — not from a camera, thermal image, or causal hardware diagnosis model.</div>
+      </div>
+    </section>
+
+    <!-- ======================== MODEL INSIGHTS ======================== -->
+    <section id="model-info" class="page" aria-label="Model insights">
+      <div class="stats stats-4">
+        <article class="stat">
+          <div class="stat-top"><span>Accuracy</span></div>
+          <b id="mi-accuracy">—</b>
+          <small>Holdout split</small>
+        </article>
+        <article class="stat">
+          <div class="stat-top"><span>Precision</span></div>
+          <b id="mi-precision">—</b>
+          <small>Failure class</small>
+        </article>
+        <article class="stat">
+          <div class="stat-top"><span>Recall</span></div>
+          <b id="mi-recall">—</b>
+          <small>Failure detection rate</small>
+        </article>
+        <article class="stat">
+          <div class="stat-top"><span>ROC-AUC</span></div>
+          <b id="mi-roc-auc">—</b>
+          <small id="mi-f1-sub">F1-Score: —</small>
+        </article>
+      </div>
+
+      <div class="grid-charts">
+        <div class="card chart-card">
+          <div class="card-head">
+            <div>
+              <h3>Global feature importances</h3>
+              <p>Relative influence of each sensor in the Random Forest model</p>
+            </div>
+          </div>
+          <div class="chart-box">
+            <canvas id="featureImportanceChart" aria-label="Feature importance bar chart"></canvas>
+            <div id="mi-fi-fallback" class="chart-fallback hidden"></div>
+          </div>
+        </div>
+
+        <div class="card chart-card">
+          <div class="card-head">
+            <div>
+              <h3>Confusion matrix</h3>
+              <p id="mi-dataset-label">Synthetic stratified test set evaluation</p>
+            </div>
+          </div>
+          <div id="mi-confusion-matrix" class="cm-grid"></div>
+        </div>
+      </div>
+
+      <div class="card form-card">
+        <div class="form-card-head">
+          <div>
+            <h3>Model specification &amp; risk thresholds</h3>
+            <p id="mi-algo-subtitle">Configuration loaded from backend</p>
+          </div>
+        </div>
+        <div id="mi-spec-grid" class="spec-grid"></div>
+      </div>
+
+      <div class="info-strip">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+        <div id="mi-disclaimer"><b>Research transparency:</b> These metrics reflect synthetic demonstration data only. Replace with a documented industrial dataset and validated explainability method (e.g. SHAP) for formal evaluation.</div>
+      </div>
+    </section>
+
+    <footer>
+      MaintAI · Academic prototype · Predictive maintenance research project
+    </footer>
+  </main>
+</div>
+
+<!-- Machine Prediction History Modal -->
+<div id="history-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="history-modal-title">
+  <div class="modal-backdrop" data-close-modal="history-modal"></div>
+  <div class="modal-dialog modal-lg">
+    <div class="modal-header">
+      <div>
+        <div class="eyebrow">PREDICTION HISTORY</div>
+        <h2 id="history-modal-title">Machine History</h2>
+        <p id="history-modal-meta" class="modal-subtitle"></p>
+      </div>
+      <button type="button" class="icon-btn" data-close-modal="history-modal" aria-label="Close modal">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="stats stats-4 modal-stats">
+        <article class="stat compact"><span>Latest risk</span><b id="h-latest">—</b></article>
+        <article class="stat compact"><span>Average risk</span><b id="h-avg">—</b></article>
+        <article class="stat compact"><span>Peak risk</span><b id="h-peak">—</b></article>
+        <article class="stat compact"><span>Records</span><b id="h-count">—</b></article>
+      </div>
+      <div class="chart-box modal-chart-box">
+        <canvas id="historyChart" aria-label="Prediction history chart"></canvas>
+        <div id="history-chart-fallback" class="chart-fallback hidden"></div>
+      </div>
+      <div class="table-wrap modal-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Timestamp</th>
+              <th>Risk score</th>
+              <th>Level</th>
+              <th>Explanation</th>
+            </tr>
+          </thead>
+          <tbody id="history-table"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="ghost-btn" data-close-modal="history-modal">Close</button>
+      <button type="button" class="primary" id="history-run-pred-btn">Run new prediction</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Machine Modal -->
+<div id="edit-machine-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="edit-machine-title">
+  <div class="modal-backdrop" data-close-modal="edit-machine-modal"></div>
+  <div class="modal-dialog modal-sm">
+    <form id="edit-machine-form" novalidate>
+      <div class="modal-header">
+        <div>
+          <div class="eyebrow">UPDATE ASSET</div>
+          <h2 id="edit-machine-title">Edit machine</h2>
+        </div>
+        <button type="button" class="icon-btn" data-close-modal="edit-machine-modal" aria-label="Close modal">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="edit-machine-id" name="id">
+        <label class="field-block">
+          Machine name
+          <input id="edit-machine-name" name="name" required maxlength="80">
+        </label>
+        <label class="field-block">
+          Machine type
+          <input id="edit-machine-type" name="machine_type" list="machine-type-suggestions" required maxlength="80">
+        </label>
+        <label class="field-block">
+          Location
+          <input id="edit-machine-location" name="location" required maxlength="80">
+        </label>
+        <label class="field-block">
+          Operational status
+          <select id="edit-machine-status" name="status">
+            <option value="Running">Running</option>
+            <option value="Maintenance">Maintenance</option>
+          </select>
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="ghost-btn" data-close-modal="edit-machine-modal">Cancel</button>
+        <button type="submit" class="primary" id="edit-machine-save-btn">Save changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Confirmation Modal -->
+<div id="confirm-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+  <div class="modal-backdrop" data-close-modal="confirm-modal"></div>
+  <div class="modal-dialog modal-sm">
+    <div class="modal-header">
+      <h2 id="confirm-title">Confirm action</h2>
+      <button type="button" class="icon-btn" data-close-modal="confirm-modal" aria-label="Close modal">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <p id="confirm-message" class="confirm-msg"></p>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="ghost-btn" data-close-modal="confirm-modal">Cancel</button>
+      <button type="button" class="danger-btn" id="confirm-ok-btn">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+<script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</body>
+</html>

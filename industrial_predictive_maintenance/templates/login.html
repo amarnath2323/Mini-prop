@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Sign in — MaintAI Predictive Maintenance</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="auth-body">
+  <div class="auth-shell">
+    <section class="auth-hero" aria-label="MaintAI overview">
+      <div class="auth-brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+          </svg>
+        </span>
+        <div>
+          <b>MaintAI</b>
+          <small>Industrial Predictive Intelligence</small>
+        </div>
+      </div>
+
+      <h1>Spot machine damage before it stops production.</h1>
+      <p class="auth-lead">Explainable failure risk forecasting, interactive fault-zone schematics, alert triage, and maintenance tracking in one unified console.</p>
+
+      <div class="auth-preview-card" aria-hidden="true">
+        <svg viewBox="0 0 360 155" width="100%" fill="none">
+          <rect x="4" y="4" width="352" height="147" rx="12" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.12)"/>
+          <!-- Stylized industrial schematic -->
+          <rect x="44" y="48" width="150" height="62" rx="10" fill="rgba(148,180,255,0.12)" stroke="rgba(180,204,255,0.45)" stroke-width="1.8"/>
+          <rect x="194" y="64" width="54" height="30" rx="4" fill="rgba(148,180,255,0.16)" stroke="rgba(180,204,255,0.45)" stroke-width="1.8"/>
+          <rect x="248" y="46" width="58" height="66" rx="10" fill="rgba(148,180,255,0.12)" stroke="rgba(180,204,255,0.45)" stroke-width="1.8"/>
+          <line x1="72" y1="54" x2="72" y2="104" stroke="rgba(180,204,255,0.3)" stroke-width="2"/>
+          <line x1="90" y1="54" x2="90" y2="104" stroke="rgba(180,204,255,0.3)" stroke-width="2"/>
+          <line x1="108" y1="54" x2="108" y2="104" stroke="rgba(180,204,255,0.3)" stroke-width="2"/>
+          <line x1="126" y1="54" x2="126" y2="104" stroke="rgba(180,204,255,0.3)" stroke-width="2"/>
+          <line x1="144" y1="54" x2="144" y2="104" stroke="rgba(180,204,255,0.3)" stroke-width="2"/>
+          <rect x="64" y="110" width="22" height="12" rx="2" fill="rgba(180,204,255,0.35)"/>
+          <rect x="150" y="110" width="22" height="12" rx="2" fill="rgba(180,204,255,0.35)"/>
+          <!-- Glowing fault zone hotspots -->
+          <circle cx="196" cy="79" r="16" fill="rgba(239,68,68,0.22)"/>
+          <circle cx="196" cy="79" r="7" fill="#ef4444"/>
+          <circle cx="110" cy="64" r="13" fill="rgba(245,158,11,0.22)"/>
+          <circle cx="110" cy="64" r="6" fill="#f59e0b"/>
+          <circle cx="277" cy="79" r="11" fill="rgba(52,211,153,0.2)"/>
+          <circle cx="277" cy="79" r="5" fill="#34d399"/>
+          <!-- Callout -->
+          <line x1="196" y1="72" x2="218" y2="30" stroke="rgba(255,130,130,0.8)" stroke-dasharray="3 2"/>
+          <rect x="218" y="18" width="118" height="22" rx="5" fill="rgba(239,68,68,0.22)" stroke="rgba(239,68,68,0.55)"/>
+          <text x="228" y="33" fill="#fecaca" font-size="10" font-weight="700" font-family="Segoe UI, Arial, sans-serif">Bearings: High Risk</text>
+          <text x="22" y="140" fill="rgba(210,225,255,0.75)" font-size="10" font-family="Segoe UI, Arial, sans-serif">Interactive component damage localization preview</text>
+        </svg>
+      </div>
+
+      <ul class="auth-features">
+        <li>
+          <span class="feat-dot"></span>
+          <span>Real-time Random Forest failure risk scoring &amp; feature contributions</span>
+        </li>
+        <li>
+          <span class="feat-dot"></span>
+          <span>Visual machine damage maps pinpointing high-risk components</span>
+        </li>
+        <li>
+          <span class="feat-dot"></span>
+          <span>Early-warning alerts, maintenance logs &amp; model performance metrics</span>
+        </li>
+      </ul>
+    </section>
+
+    <section class="auth-panel" aria-label="Authentication form">
+      <div class="auth-card">
+        <div class="auth-tabs" role="tablist">
+          <button type="button" class="auth-tab active" data-auth-tab="login" role="tab" aria-selected="true">Sign in</button>
+          <button type="button" class="auth-tab" data-auth-tab="register" role="tab" aria-selected="false">Create account</button>
+        </div>
+
+        <div id="auth-alert" class="auth-alert hidden" role="alert"></div>
+
+        <!-- SIGN IN FORM -->
+        <form id="login-form" class="auth-form" novalidate>
+          <h2>Welcome back</h2>
+          <p class="auth-sub">Sign in with your operator or administrator account.</p>
+
+          <label>
+            Username or email
+            <input id="login-identifier" name="identifier" type="text" placeholder="admin or admin@maintai.local" autocomplete="username" required>
+          </label>
+
+          <label>
+            Password
+            <div class="pw-wrap">
+              <input id="login-password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" required>
+              <button type="button" class="pw-toggle" data-toggle-pw="login-password" aria-label="Toggle password visibility">Show</button>
+            </div>
+          </label>
+
+          <button type="submit" class="primary btn-block" id="login-submit-btn">Sign in to dashboard</button>
+
+          <div class="demo-creds">
+            <div>
+              <small>Demo administrator account</small>
+              <code>admin</code> &nbsp;/&nbsp; <code>admin123</code>
+            </div>
+            <button type="button" class="chip-btn" id="fill-demo-btn">Auto-fill</button>
+          </div>
+        </form>
+
+        <!-- REGISTER FORM -->
+        <form id="register-form" class="auth-form hidden" novalidate>
+          <h2>Create an account</h2>
+          <p class="auth-sub">Register a new engineer account to access the maintenance console.</p>
+
+          <label>
+            Full name
+            <input name="full_name" type="text" placeholder="e.g. Priya Verma" autocomplete="name" maxlength="80" required>
+          </label>
+
+          <div class="auth-grid-2">
+            <label>
+              Username
+              <input name="username" type="text" placeholder="priya.v" autocomplete="username" maxlength="32" required>
+            </label>
+            <label>
+              Email
+              <input name="email" type="email" placeholder="priya@plant.com" autocomplete="email" maxlength="120" required>
+            </label>
+          </div>
+
+          <label>
+            Password
+            <div class="pw-wrap">
+              <input id="reg-password" name="password" type="password" placeholder="Minimum 6 characters" autocomplete="new-password" minlength="6" required>
+              <button type="button" class="pw-toggle" data-toggle-pw="reg-password" aria-label="Toggle password visibility">Show</button>
+            </div>
+          </label>
+
+          <button type="submit" class="primary btn-block" id="register-submit-btn">Create account &amp; sign in</button>
+        </form>
+
+        <p class="auth-footnote">MaintAI · Academic prototype · Local SQLite session auth</p>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (() => {
+      const $ = s => document.querySelector(s);
+      const alertBox = $("#auth-alert");
+      const loginForm = $("#login-form");
+      const regForm = $("#register-form");
+      const tabs = document.querySelectorAll("[data-auth-tab]");
+
+      function showAlert(msg, type = "error") {
+        alertBox.textContent = msg;
+        alertBox.className = `auth-alert ${type}`;
+      }
+
+      function clearAlert() {
+        alertBox.className = "auth-alert hidden";
+        alertBox.textContent = "";
+      }
+
+      function setLoading(btn, busy, text) {
+        if (busy) {
+          btn.dataset.orig = btn.textContent;
+          btn.disabled = true;
+          btn.innerHTML = `<span class="btn-spinner" aria-hidden="true"></span><span>${text}</span>`;
+        } else {
+          btn.disabled = false;
+          if (btn.dataset.orig) btn.textContent = btn.dataset.orig;
+        }
+      }
+
+      tabs.forEach(tab => {
+        tab.addEventListener("click", () => {
+          const target = tab.dataset.authTab;
+          tabs.forEach(t => {
+            const active = t === tab;
+            t.classList.toggle("active", active);
+            t.setAttribute("aria-selected", String(active));
+          });
+          loginForm.classList.toggle("hidden", target !== "login");
+          regForm.classList.toggle("hidden", target !== "register");
+          clearAlert();
+        });
+      });
+
+      document.querySelectorAll("[data-toggle-pw]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const input = document.getElementById(btn.dataset.togglePw);
+          const show = input.type === "password";
+          input.type = show ? "text" : "password";
+          btn.textContent = show ? "Hide" : "Show";
+        });
+      });
+
+      $("#fill-demo-btn")?.addEventListener("click", () => {
+        $("#login-identifier").value = "admin";
+        $("#login-password").value = "admin123";
+        clearAlert();
+      });
+
+      async function submitJson(url, payload) {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+        return data;
+      }
+
+      loginForm.addEventListener("submit", async e => {
+        e.preventDefault();
+        clearAlert();
+        const fd = new FormData(loginForm);
+        const btn = $("#login-submit-btn");
+        setLoading(btn, true, "Signing in…");
+        try {
+          await submitJson("/api/auth/login", {
+            identifier: (fd.get("identifier") || "").trim(),
+            password: fd.get("password") || "",
+          });
+          window.location.href = "/";
+        } catch (err) {
+          showAlert(err.message, "error");
+          setLoading(btn, false);
+        }
+      });
+
+      regForm.addEventListener("submit", async e => {
+        e.preventDefault();
+        clearAlert();
+        const fd = new FormData(regForm);
+        const btn = $("#register-submit-btn");
+        setLoading(btn, true, "Creating account…");
+        try {
+          await submitJson("/api/auth/register", {
+            full_name: (fd.get("full_name") || "").trim(),
+            username: (fd.get("username") || "").trim(),
+            email: (fd.get("email") || "").trim(),
+            password: fd.get("password") || "",
+          });
+          window.location.href = "/";
+        } catch (err) {
+          showAlert(err.message, "error");
+          setLoading(btn, false);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
